@@ -1,5 +1,5 @@
 {
-  "capital": 44199.76,
+  "capital": 45010.34,
   "open_positions": [
     {
       "id": "488199b3",
@@ -12,33 +12,7 @@
       "rr": 2.85,
       "status": "OPEN",
       "opened_at": "2026-11-18T12:22:30.074488",
-      "unrealised_pnl": 93.1
-    },
-    {
-      "id": "f0a793d6",
-      "ticker": "POWERGRID.NS",
-      "entry": 259.62,
-      "stop_loss": 255.68,
-      "target": 272.95001220703125,
-      "qty": 88,
-      "capital_used": 22846.56,
-      "rr": 3.38,
-      "status": "OPEN",
-      "opened_at": "2026-11-23T13:45:33.903568",
-      "unrealised_pnl": 755.04
-    },
-    {
-      "id": "f3ca9163",
-      "ticker": "ADANIPORTS.NS",
-      "entry": 1879.6,
-      "stop_loss": 1854.33,
-      "target": 1979.0,
-      "qty": 6,
-      "capital_used": 11277.6,
-      "rr": 3.93,
-      "status": "OPEN",
-      "opened_at": "2026-11-23T13:45:34.605557",
-      "unrealised_pnl": 2.4
+      "unrealised_pnl": 237.65
     },
     {
       "id": "6d7dc2bb",
@@ -51,6 +25,32 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
+      "unrealised_pnl": 306.0
+    },
+    {
+      "id": "09c8c9bc",
+      "ticker": "JSWSTEEL.NS",
+      "entry": 1315.2,
+      "stop_loss": 1299.34,
+      "target": 1370.0,
+      "qty": 15,
+      "capital_used": 19728.0,
+      "rr": 3.46,
+      "status": "OPEN",
+      "opened_at": "2026-11-30T14:39:56.911169",
+      "unrealised_pnl": 0.0
+    },
+    {
+      "id": "59347d04",
+      "ticker": "NTPC.NS",
+      "entry": 324.6,
+      "stop_loss": 319.26,
+      "target": 335.3500061035156,
+      "qty": 45,
+      "capital_used": 14607.0,
+      "rr": 2.01,
+      "status": "OPEN",
+      "opened_at": "2026-11-30T14:39:57.474230",
       "unrealised_pnl": 0.0
     }
   ],
@@ -785,6 +785,40 @@
       "exit_reason": "SL_HIT",
       "pnl": -201.52,
       "closed_at": "2026-11-27T13:14:54.760650"
+    },
+    {
+      "id": "f0a793d6",
+      "ticker": "POWERGRID.NS",
+      "entry": 259.62,
+      "stop_loss": 255.68,
+      "target": 272.95001220703125,
+      "qty": 88,
+      "capital_used": 22846.56,
+      "rr": 3.38,
+      "status": "CLOSED",
+      "opened_at": "2026-11-23T13:45:33.903568",
+      "unrealised_pnl": 755.04,
+      "exit_price": 272.95,
+      "exit_reason": "TARGET_HIT",
+      "pnl": 1173.04,
+      "closed_at": "2026-11-30T14:39:56.531079"
+    },
+    {
+      "id": "f3ca9163",
+      "ticker": "ADANIPORTS.NS",
+      "entry": 1879.6,
+      "stop_loss": 1854.33,
+      "target": 1979.0,
+      "qty": 6,
+      "capital_used": 11277.6,
+      "rr": 3.93,
+      "status": "CLOSED",
+      "opened_at": "2026-11-23T13:45:34.605557",
+      "unrealised_pnl": 2.4,
+      "exit_price": 1854.33,
+      "exit_reason": "SL_HIT",
+      "pnl": -151.62,
+      "closed_at": "2026-11-30T14:39:56.652089"
     }
   ]
 }
