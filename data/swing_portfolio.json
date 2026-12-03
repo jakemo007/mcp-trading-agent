@@ -1,19 +1,6 @@
 {
-  "capital": 45010.34,
+  "capital": 44958.06,
   "open_positions": [
-    {
-      "id": "488199b3",
-      "ticker": "BPCL.NS",
-      "entry": 306.65,
-      "stop_loss": 300.94,
-      "target": 322.8999938964844,
-      "qty": 49,
-      "capital_used": 15025.85,
-      "rr": 2.85,
-      "status": "OPEN",
-      "opened_at": "2026-11-18T12:22:30.074488",
-      "unrealised_pnl": -198.45
-    },
     {
       "id": "6d7dc2bb",
       "ticker": "HINDALCO.NS",
@@ -25,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 51.0
+      "unrealised_pnl": 217.5
     },
     {
       "id": "09c8c9bc",
@@ -38,7 +25,7 @@
       "rr": 3.46,
       "status": "OPEN",
       "opened_at": "2026-11-30T14:39:56.911169",
-      "unrealised_pnl": 273.0
+      "unrealised_pnl": 109.5
     },
     {
       "id": "59347d04",
@@ -51,7 +38,20 @@
       "rr": 2.01,
       "status": "OPEN",
       "opened_at": "2026-11-30T14:39:57.474230",
-      "unrealised_pnl": 123.75
+      "unrealised_pnl": 18.0
+    },
+    {
+      "id": "d88c404c",
+      "ticker": "POWERGRID.NS",
+      "entry": 259.62,
+      "stop_loss": 255.14,
+      "target": 283.0,
+      "qty": 57,
+      "capital_used": 14798.34,
+      "rr": 5.22,
+      "status": "OPEN",
+      "opened_at": "2026-12-03T03:15:09.507824",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
@@ -819,6 +819,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -151.62,
       "closed_at": "2026-11-30T14:39:56.652089"
+    },
+    {
+      "id": "488199b3",
+      "ticker": "BPCL.NS",
+      "entry": 306.65,
+      "stop_loss": 300.94,
+      "target": 322.8999938964844,
+      "qty": 49,
+      "capital_used": 15025.85,
+      "rr": 2.85,
+      "status": "CLOSED",
+      "opened_at": "2026-11-18T12:22:30.074488",
+      "unrealised_pnl": -198.45,
+      "exit_price": 300.94,
+      "exit_reason": "SL_HIT",
+      "pnl": -279.79,
+      "closed_at": "2026-12-03T03:15:08.154825"
     }
   ]
 }
