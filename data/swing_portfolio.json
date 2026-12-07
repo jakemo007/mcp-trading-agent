@@ -1,5 +1,5 @@
 {
-  "capital": 64448.16,
+  "capital": 48485.16,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 9.0
+      "unrealised_pnl": 194.25
     },
     {
       "id": "59347d04",
@@ -25,7 +25,7 @@
       "rr": 2.01,
       "status": "OPEN",
       "opened_at": "2026-11-30T14:39:57.474230",
-      "unrealised_pnl": -117.0
+      "unrealised_pnl": 128.25
     },
     {
       "id": "d88c404c",
@@ -38,7 +38,20 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 110.01
+      "unrealised_pnl": 278.16
+    },
+    {
+      "id": "cfe15b7b",
+      "ticker": "JSWSTEEL.NS",
+      "entry": 1330.25,
+      "stop_loss": 1314.54,
+      "target": 1366.699951171875,
+      "qty": 12,
+      "capital_used": 15963.0,
+      "rr": 2.32,
+      "status": "OPEN",
+      "opened_at": "2026-12-07T14:20:27.563898",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
