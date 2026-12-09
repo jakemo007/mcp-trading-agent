@@ -1,5 +1,5 @@
 {
-  "capital": 48485.16,
+  "capital": 47182.78,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,20 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 345.75
-    },
-    {
-      "id": "59347d04",
-      "ticker": "NTPC.NS",
-      "entry": 324.6,
-      "stop_loss": 319.26,
-      "target": 335.3500061035156,
-      "qty": 45,
-      "capital_used": 14607.0,
-      "rr": 2.01,
-      "status": "OPEN",
-      "opened_at": "2026-11-30T14:39:57.474230",
-      "unrealised_pnl": -126.0
+      "unrealised_pnl": 331.5
     },
     {
       "id": "d88c404c",
@@ -38,7 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 249.66
+      "unrealised_pnl": 443.46
     },
     {
       "id": "cfe15b7b",
@@ -51,7 +38,20 @@
       "rr": 2.32,
       "status": "OPEN",
       "opened_at": "2026-12-07T14:20:27.563898",
-      "unrealised_pnl": 177.0
+      "unrealised_pnl": 237.0
+    },
+    {
+      "id": "e358b2f9",
+      "ticker": "IOC.NS",
+      "entry": 146.44,
+      "stop_loss": 144.44,
+      "target": 151.83999633789062,
+      "qty": 107,
+      "capital_used": 15669.08,
+      "rr": 2.7,
+      "status": "OPEN",
+      "opened_at": "2026-12-09T17:27:04.432777",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
@@ -853,6 +853,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -237.9,
       "closed_at": "2026-12-04T14:03:36.652006"
+    },
+    {
+      "id": "59347d04",
+      "ticker": "NTPC.NS",
+      "entry": 324.6,
+      "stop_loss": 319.26,
+      "target": 335.3500061035156,
+      "qty": 45,
+      "capital_used": 14607.0,
+      "rr": 2.01,
+      "status": "CLOSED",
+      "opened_at": "2026-11-30T14:39:57.474230",
+      "unrealised_pnl": -126.0,
+      "exit_price": 319.26,
+      "exit_reason": "SL_HIT",
+      "pnl": -240.3,
+      "closed_at": "2026-12-09T17:27:02.715427"
     }
   ]
 }
