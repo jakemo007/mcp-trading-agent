@@ -1,5 +1,5 @@
 {
-  "capital": 47182.78,
+  "capital": 47276.62,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 331.5
+      "unrealised_pnl": 61.5
     },
     {
       "id": "d88c404c",
@@ -25,20 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 443.46
-    },
-    {
-      "id": "cfe15b7b",
-      "ticker": "JSWSTEEL.NS",
-      "entry": 1330.25,
-      "stop_loss": 1314.54,
-      "target": 1366.699951171875,
-      "qty": 12,
-      "capital_used": 15963.0,
-      "rr": 2.32,
-      "status": "OPEN",
-      "opened_at": "2026-12-07T14:20:27.563898",
-      "unrealised_pnl": 237.0
+      "unrealised_pnl": 269.61
     },
     {
       "id": "e358b2f9",
@@ -51,6 +38,19 @@
       "rr": 2.7,
       "status": "OPEN",
       "opened_at": "2026-12-09T17:27:04.432777",
+      "unrealised_pnl": -113.42
+    },
+    {
+      "id": "b2c4e574",
+      "ticker": "TATASTEEL.NS",
+      "entry": 163.34,
+      "stop_loss": 160.95,
+      "target": 190.64999389648438,
+      "qty": 96,
+      "capital_used": 15680.64,
+      "rr": 11.43,
+      "status": "OPEN",
+      "opened_at": "2026-12-10T18:59:58.900229",
       "unrealised_pnl": 0.0
     }
   ],
@@ -870,6 +870,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -240.3,
       "closed_at": "2026-12-09T17:27:02.715427"
+    },
+    {
+      "id": "cfe15b7b",
+      "ticker": "JSWSTEEL.NS",
+      "entry": 1330.25,
+      "stop_loss": 1314.54,
+      "target": 1366.699951171875,
+      "qty": 12,
+      "capital_used": 15963.0,
+      "rr": 2.32,
+      "status": "CLOSED",
+      "opened_at": "2026-12-07T14:20:27.563898",
+      "unrealised_pnl": 237.0,
+      "exit_price": 1314.54,
+      "exit_reason": "SL_HIT",
+      "pnl": -188.52,
+      "closed_at": "2026-12-10T18:59:57.927309"
     }
   ]
 }
