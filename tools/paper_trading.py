@@ -75,7 +75,7 @@ NIFTY50_SCAN_UNIVERSE: list[str] = [
     "SUNPHARMA.NS",
     "TECHM.NS",
     "HCLTECH.NS",
-    "MM.NS",  # Mahindra & Mahindra — yfinance uses MM.NS not M&M.NS
+    "M&M.NS",  # Mahindra & Mahindra
 ]
 
 
