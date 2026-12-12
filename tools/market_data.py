@@ -504,24 +504,31 @@ def _simulate_trade(
     start_idx: int,
     n: int,
     max_bars: int = 250,
+    *,
+    require_limit_fill: bool = False,
 ) -> tuple[str, float | None]:
     """
     Walk forward bar-by-bar from *start_idx*.
-    Returns (outcome, exit_price) where outcome is 'WIN', 'LOSS', or 'OPEN'.
-    Checks stop before target on each bar to be conservative.
+    Returns (outcome, exit_price). A limit order may finish UNFILLED.
+    Check stops first and defer target credit on an ambiguous fill bar.
     """
+    filled = not require_limit_fill
     for k in range(start_idx, min(start_idx + max_bars, n)):
+        filled_before_bar = filled
+        filled = filled or (lows[k] <= entry if direction == "LONG" else highs[k] >= entry)
+        if not filled:
+            continue
         if direction == "LONG":
             if lows[k] <= stop_loss:
                 return "LOSS", stop_loss
-            if highs[k] >= target:
+            if filled_before_bar and highs[k] >= target:
                 return "WIN", target
         else:  # SHORT
             if highs[k] >= stop_loss:
                 return "LOSS", stop_loss
-            if lows[k] <= target:
+            if filled_before_bar and lows[k] <= target:
                 return "WIN", target
-    return "OPEN", None
+    return ("OPEN" if filled else "UNFILLED"), None
 
 
 # ──────────────────────────────────────────────────────────────
@@ -653,7 +660,7 @@ def run_intraday_backtest(
     for i in range(HALF + 1, n - HALF - 3):
 
         # ─── SHORT: BSL Sweep → Bearish FVG ────────────────────
-        prior_sh_idxs = [idx for idx in swing_high_idx if idx < i - 1]
+        prior_sh_idxs = [idx for idx in swing_high_idx if idx + HALF < i]
         if prior_sh_idxs:
             last_sh_idx = prior_sh_idxs[-1]
             sh_level    = highs[last_sh_idx]
@@ -684,7 +691,7 @@ def run_intraday_backtest(
                     sl_price = round(float(highs[i]) + _sl_buf, 2)
                     ssl_candidates = [
                         lows[idx] for idx in swing_low_idx
-                        if idx < i and lows[idx] < fvg_entry
+                        if idx + HALF < i and lows[idx] < fvg_entry
                     ]
                     if ssl_candidates:
                         tgt_price = round(max(ssl_candidates), 2)
@@ -695,7 +702,7 @@ def run_intraday_backtest(
                             if rr >= MIN_RR:
                                 outcome, exit_px = _simulate_trade(
                                     "SHORT", fvg_entry, sl_price, tgt_price,
-                                    highs, lows, fvg_j + 1, n,
+                                    highs, lows, fvg_j + 2, n, require_limit_fill=True,
                                 )
                                 trades.append({
                                     "setup_type":           "BSL_SWEEP_FVG",
@@ -718,7 +725,7 @@ def run_intraday_backtest(
                                 })
 
         # ─── LONG: SSL Sweep → Bullish FVG ─────────────────────
-        prior_sl_idxs = [idx for idx in swing_low_idx if idx < i - 1]
+        prior_sl_idxs = [idx for idx in swing_low_idx if idx + HALF < i]
         if prior_sl_idxs:
             last_sl_idx = prior_sl_idxs[-1]
             sl_level    = lows[last_sl_idx]
@@ -748,7 +755,7 @@ def run_intraday_backtest(
                     sl_price = round(float(lows[i]) - _sl_buf, 2)
                     bsl_candidates = [
                         highs[idx] for idx in swing_high_idx
-                        if idx < i and highs[idx] > fvg_entry
+                        if idx + HALF < i and highs[idx] > fvg_entry
                     ]
                     if bsl_candidates:
                         tgt_price = round(min(bsl_candidates), 2)
@@ -759,7 +766,7 @@ def run_intraday_backtest(
                             if rr >= MIN_RR:
                                 outcome, exit_px = _simulate_trade(
                                     "LONG", fvg_entry, sl_price, tgt_price,
-                                    highs, lows, fvg_j + 1, n,
+                                    highs, lows, fvg_j + 2, n, require_limit_fill=True,
                                 )
                                 trades.append({
                                     "setup_type":           "SSL_SWEEP_FVG",
@@ -782,7 +789,7 @@ def run_intraday_backtest(
                                 })
 
     # ── Aggregate stats ──────────────────────────────────────────
-    completed = [t for t in trades if t["outcome"] != "OPEN"]
+    completed = [t for t in trades if t["outcome"] in ("WIN", "LOSS")]
     wins      = [t for t in completed if t["outcome"] == "WIN"]
     losses    = [t for t in completed if t["outcome"] == "LOSS"]
 
@@ -810,9 +817,7 @@ def run_intraday_backtest(
             max_dd = dd
     max_drawdown_r = round(max_dd, 2)
 
-    expectancy_r = round(
-        (win_rate / 100.0 * avg_rr) - ((1.0 - win_rate / 100.0) * 1.0), 2
-    ) if trades else 0.0
+    expectancy_r = round((total_profit_r - total_loss_r) / len(completed), 2) if completed else 0.0
 
     # ── Session breakdown (setups by time-of-day window) ─────────
     session_breakdown: dict[str, dict] = {}
@@ -820,12 +825,13 @@ def run_intraday_backtest(
         lbl = t.get("session_label", "Unknown")
         sb  = session_breakdown.setdefault(
             lbl,
-            {"total": 0, "wins": 0, "losses": 0, "open_trades": 0, "win_rate_pct": 0.0},
+            {"total": 0, "wins": 0, "losses": 0, "open_trades": 0, "unfilled_orders": 0, "win_rate_pct": 0.0},
         )
         sb["total"] += 1
         if   t["outcome"] == "WIN":  sb["wins"]        += 1
         elif t["outcome"] == "LOSS": sb["losses"]      += 1
-        else:                         sb["open_trades"] += 1
+        elif t["outcome"] == "OPEN":  sb["open_trades"] += 1
+        else:                         sb["unfilled_orders"] += 1
 
     for lbl, sb in session_breakdown.items():
         closed = sb["wins"] + sb["losses"]
@@ -847,7 +853,8 @@ def run_intraday_backtest(
         "completed_setups":  len(completed),
         "wins":              len(wins),
         "losses":            len(losses),
-        "open_trades":       len(trades) - len(completed),
+        "open_trades":       sum(t["outcome"] == "OPEN" for t in trades),
+        "unfilled_orders":   sum(t["outcome"] == "UNFILLED" for t in trades),
         "win_rate_pct":      win_rate,
         "avg_rr":            avg_rr,
         "profit_factor":     profit_factor,

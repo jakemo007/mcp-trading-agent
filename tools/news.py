@@ -1,5 +1,5 @@
 """
-tools/news.py — News-fetching tool (DuckDuckGo text search via `ddgs`).
+tools/news.py — News-fetching tool (DDGS news search via `ddgs`).
 
 The MCP server returns raw headlines + snippets; the LLM does
 the actual sentiment interpretation.
@@ -8,6 +8,7 @@ the actual sentiment interpretation.
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from config import settings
@@ -21,11 +22,11 @@ def fetch_market_news(
 ) -> dict[str, Any]:
     """
     Fetch the latest news headlines & snippets for *ticker* using
-    DuckDuckGo text search (via the ``ddgs`` package).
+    DDGS news search (via the ``ddgs`` package).
 
     Returns a JSON-serialisable dict:
       - query
-      - articles: list of {title, snippet, url, source}
+      - articles: list of {title, snippet, url, source, published_at}
     """
     max_results = max_results or settings.default_max_news
 
@@ -38,18 +39,32 @@ def fetch_market_news(
         from ddgs import DDGS  # lazy import to keep startup fast
 
         articles: list[dict[str, str]] = []
+        seen = set()
+        now = datetime.now(timezone.utc)
         with DDGS() as ddgs:
-            results = ddgs.text(
+            results = ddgs.news(
                 query,
                 max_results=max_results,
                 timelimit=settings.news_time_limit,
             )
             for r in results:
+                url = r.get("url") or r.get("href") or ""
+                date = r.get("date")
+                if not url or url in seen or not date:
+                    continue
+                try:
+                    published = datetime.fromisoformat(date.replace("Z", "+00:00"))
+                except (ValueError, AttributeError):
+                    continue
+                if published.tzinfo is None or published > now:
+                    continue
+                seen.add(url)
                 articles.append({
                     "title":   r.get("title", ""),
                     "snippet": r.get("body", ""),
-                    "url":     r.get("href", ""),
-                    "source":  _extract_domain(r.get("href", "")),
+                    "url":     url,
+                    "source":  r.get("source") or _extract_domain(url),
+                    "published_at": published.astimezone(timezone.utc).isoformat(),
                 })
 
         return {

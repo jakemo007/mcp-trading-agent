@@ -76,6 +76,17 @@ from tools.paper_trading import (         # noqa: E402
     run_paper_backtest          as _run_paper_backtest,
 )
 
+# -- Triangle-family pattern tools --
+from tools.triangle_backtest import (     # noqa: E402
+    scan_for_triangle         as _scan_for_triangle,
+    run_backtest              as _run_triangle_backtest,
+    compact                   as _compact_triangle_result,
+)
+from tools.triangle_swing import (        # noqa: E402
+    run_swing_backtest        as _run_triangle_swing_backtest,
+    compact                   as _compact_swing_result,
+)
+
 
 # ------------------------------------------------------------------
 #  Logging
@@ -747,11 +758,9 @@ def paper_trade_open(
     rr:        float,
 ) -> str:
     """
-    Open a new paper trade position.
-
-    Validates RR >= 2.0, market is open (09:15–15:00 IST), and capital
-    is sufficient. Calculates quantity via 0.5% risk rule. Deducts ₹50
-    entry charge from current_capital immediately.
+    Queue a paper limit order after validating gross RR and reserving cash.
+    The 0.5% nominal risk budget includes both fees. The entry fee is
+    charged when a subsequent completed minute bar reaches the entry.
 
     Parameters
     ----------
@@ -760,12 +769,12 @@ def paper_trade_open(
     entry     : float — Entry price.
     stop_loss : float — Stop-loss price.
     target    : float — Take-profit target price.
-    rr        : float — Risk:Reward ratio (must be >= 2.0).
+    rr        : float — Signal gross reward-to-risk ratio, recomputed from prices.
 
     Returns
     -------
     JSON string with trade_id, quantity, entry_value, risk_capital,
-    capital_after — or rejection reason if any validation fails.
+    current_capital and available_cash with status "pending", or a rejection reason.
     """
     return json.dumps(
         _paper_trade_open(ticker, direction, entry, stop_loss, target, rr),
@@ -776,11 +785,9 @@ def paper_trade_open(
 @mcp.tool()
 def paper_trade_check_positions() -> str:
     """
-    Check all open paper trade positions against current market prices.
-
-    Fetches 1-minute intraday data for each open position and closes those
-    that hit stop-loss or target. At 15:00 IST (EOD) all remaining positions
-    are force-closed at last price. Deducts ₹50 exit charge per closed trade.
+    Replay completed one-minute bars for pending orders and open positions.
+    At the 15:00 IST cutoff, expire unfilled orders and close filled positions
+    at the first available bar's open. Closed-trade P&L includes both fees.
 
     Call this BEFORE paper_trade_scan_breakouts so capital is up-to-date.
 
@@ -808,20 +815,18 @@ def paper_trade_reset() -> str:
 
 
 @mcp.tool()
-def run_paper_backtest(days: int = 90) -> str:
+def run_paper_backtest(days: int = 60) -> str:
     """
-    Run a NIFTY intraday backtest with ₹ paper trading rules (not R-multiples).
-
-    Reuses the same SMC detection engine as run_intraday_backtest but applies
-    0.5% position sizing and ₹50 entry + ₹50 exit charges per trade. Reports
-    final_capital, net P&L in INR, and an equity curve in INR.
+    Replay the paper scanner's NSE cash equities with INR position sizing.
+    Uses completed 15m bars to approximate fills and enforce the paper
+    trading cutoff, cash reservations, order cap, and both fees.
 
     yfinance caps 15m data at 60 days; if days > 60 the backtest is
     automatically truncated and truncation_note is set.
 
     Parameters
     ----------
-    days : int, default 90
+    days : int, default 60
         Look-back in calendar days (effective max 60 for 15m interval).
 
     Returns
@@ -832,10 +837,131 @@ def run_paper_backtest(days: int = 90) -> str:
     return json.dumps(_run_paper_backtest(days), ensure_ascii=False)
 
 
+@mcp.tool()
+def scan_for_triangle(ticker: str) -> str:
+    """
+    Live daily-chart scan for the seven triangle-family patterns:
+    SYMMETRICAL, ASCENDING, DESCENDING, PENNANT, RISING_WEDGE,
+    FALLING_WEDGE and BROADENING.
+
+    Draws one line through the recent swing highs and one through the
+    swing lows (only swings already confirmed) and classifies the shape by
+    the two slopes, measured in ATRs per bar.
+
+    Returns
+    -------
+    JSON string with:
+      - active_pattern: the pattern on the latest bar, with both lines'
+        values today and on the next bar (the breakout triggers), touches,
+        apex distance, progress to apex, volume contraction, the textbook
+        break direction and measured-move targets; null if none.
+      - recent_event: a BREAKOUT (close outside a line) or SWEEP_RECLAIM
+        (wick outside, close back inside: trade the other way) in the last
+        5 bars, with entry / stop / target and what happened since.
+      - backtest_stats: how this pattern did in the saved NSE backtest
+        (win rate, average R, 95% range, verdict EDGE / UNPROVEN /
+        NO EDGE / NOT ENOUGH DATA), if run_triangle_backtest has been run.
+      - why_now: one line.
+      - last_bar_developing: true while the NSE session is still open.
+
+    Parameters
+    ----------
+    ticker : str
+        NSE symbol (e.g. "RELIANCE", "TATASTEEL"), "NIFTY" / "BANKNIFTY",
+        or any alias / Yahoo symbol the other tools accept.
+    """
+    return json.dumps(_scan_for_triangle(ticker), indent=2, ensure_ascii=False)
+
+
+@mcp.tool()
+def run_triangle_backtest(
+    universe: str = "ALL",
+    years: int = 5,
+    save_lessons: bool = True,
+    refresh: bool = False,
+) -> str:
+    """
+    Backtest the seven triangle-family patterns on daily data and compare
+    each with a plain-range baseline.
+
+    For every stock, bar by bar, with no lookahead: if the pattern seen at
+    the previous close is broken (BREAKOUT) or swept and reclaimed
+    (SWEEP_RECLAIM) today, enter at the next open; exit at the stop, the
+    target, or after 40 bars. Results in R after 0.3% round-trip costs.
+    Trades are only counted when the stock was liquid at the time
+    (60-day median turnover >= 1 crore rupees, price >= 20).
+
+    Saves an HTML report (auto-opens), writes the full summary to
+    data/triangle_backtest_results.json (read by scan_for_triangle), and,
+    when save_lessons is true, syncs rules for groups with at least 30
+    trades to lessons.md.
+
+    The ALL universe is about 2,600 NSE stocks: the first run downloads
+    5 years of data (several minutes); later runs use the cache. For the
+    full run the command line is faster:
+    ``python -m tools.triangle_backtest --universe ALL``.
+
+    Parameters
+    ----------
+    universe : str, default "ALL"
+        "ALL" (every NSE EQ/BE stock + NIFTY + BANKNIFTY), "NIFTY50"
+        (NIFTY + the 25-stock scan list), or a comma list of NSE symbols.
+    years : int, default 5
+    save_lessons : bool, default True
+    refresh : bool, default False
+        Re-download data even when the cache is fresh.
+
+    Returns
+    -------
+    JSON string with meta (counts, dates), groups (one per pattern and
+    entry rule: n, win_rate, avg_r, ci_low, ci_high, vs_baseline,
+    verdict), baseline, edges (sub-setups that hold up), report path and
+    lessons sync counts.
+    """
+    import os
+    workers = max(1, (os.cpu_count() or 2) - 1)
+    result = _run_triangle_backtest(universe, years, workers=workers, refresh=refresh,
+                                    save_lessons=save_lessons, save_report=True)
+    return json.dumps(_compact_triangle_result(result), indent=1, ensure_ascii=False)
+
+
+@mcp.tool()
+def run_triangle_swing_backtest(universe: str = "ALL", years: int = 5, save_lessons: bool = True) -> str:
+    """
+    Swing-trade backtest of the triangle-family patterns with TRAILING stops
+    and NO portfolio caps (NSE daily, LONG only).
+
+    Every LONG signal (close above a pattern's upper line, or a sweep under its
+    lower line that closes back inside) on a liquid stock closing above its
+    20-day EMA is taken at the next open, sized to risk a fixed Rs 2,000. No
+    limit on open positions, no per-stock cap, no cash limit; the result shows
+    the peak capital that would have needed.
+
+    Exits (each run over every signal): trail 2 / 3 / 4 ATR below the highest
+    close, trail under the latest swing low, and a fixed >= 2R target as a
+    reference; max hold 250 days. The best trail is picked on trades before
+    2025-01-01 and judged on trades after (out-of-sample). Same rules run on
+    plain 20-day-high breakouts as the baseline.
+
+    Every trade gets P(>= 2R): walk-forward probability it ends with at least
+    2R. One log line per trade: data/logs/triangle_swing_<date>.log.
+
+    Returns JSON: books (per signal set and exit: trades, win_rate, avg_r,
+    ci_low/high, pct_2r_or_more, kept_of_best_pct, avg_r_before/after_split,
+    total_pnl, max_drawdown_rupees, peak_capital_needed, peak_open_positions),
+    best_trail, nifty, pattern_table, probability calibration, report path,
+    lessons sync counts.
+    """
+    import os
+    workers = max(1, (os.cpu_count() or 2) - 1)
+    result = _run_triangle_swing_backtest(universe, years, workers=workers, save_lessons=save_lessons)
+    return json.dumps(_compact_swing_result(result), indent=1, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     transport = settings.transport
     logger.info(
-        "Starting %s v%s  (transport=%s, tools=22)",
+        "Starting %s v%s  (transport=%s, tools=25)",
         settings.server_name,
         settings.server_version,
         transport,

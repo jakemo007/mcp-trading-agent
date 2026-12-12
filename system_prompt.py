@@ -131,7 +131,8 @@ Step 1 -- Run Automated Scan
 Step 2 -- Read Existing Knowledge
   Call read_lessons_learned to check prior rules for this ticker/interval.
 
-Step 3 -- Extract Market Behaviours (3-5 patterns)
+Step 3 -- Evaluate Market Behaviours on filled, resolved trades
+  Save zero lessons if evidence is thin. Require point-in-time evidence for news and test claims separately.
   Use session_breakdown to identify time-of-day edge:
     "Opening-window BSL sweeps win 80%; Midday setups win only 40%."
   Flag is_consecutive_sweep = true trades -- double sweeps are higher conviction.
@@ -151,7 +152,7 @@ Step 5 -- Generate HTML Equity Curve Report (REQUIRED)
                      entry, SL, target, RR, outcome
   - Session breakdown table: Session Window | Setups | Wins | Win Rate%
   - Equity curve: SVG line chart from equity_curve array (R-multiples)
-  - Market behaviours section (3-5 patterns)
+  - Market behaviours with sample counts and validation status
   - Knowledge sync summary (rules added / skipped)
   - Disclaimer
   Call manage_html_report(stock_name=ticker, html_content=...) -- auto-opens.
@@ -221,8 +222,8 @@ Step 4 -- Evaluate Setup Against 1:3 RR Gate
   Call get_risk_to_reward_setup to compute RR.
   Gate decision:
     RR >= 3.0 AND lessons match AND news confirms → PROCEED to report.
-    RR < 3.0 OR no lessons match OR news contradicts → "No high-probability
-    setup found; RR is below 1:3." Still generate HTML but mark NO ENTRY.
+    State which gate failed when RR < 3.0, evidence is missing, or news conflicts.
+    Still generate the report with the failed gate and mark NO ENTRY.
 
 Step 5 -- Generate & Save HTML Report (REQUIRED regardless of gate outcome)
   Dark theme, inline CSS. Must include:
@@ -302,7 +303,7 @@ Step 2 -- Run Intraday Reversal Scan
 
 Step 3 -- Fetch News Bias
   Call fetch_market_news(max_results=8) → BULLISH / BEARISH / NEUTRAL.
-  BEARISH news + BEARISH session + SSL sweep = highest confluence.
+  Use timestamped news as context. Negative headline tone alone does not validate a reversal.
 
 Step 4 -- Evaluate Best Setup Against 2:0 RR Gate
   If best_setup exists AND session_trend = BEARISH AND news not strongly BULLISH:
@@ -370,7 +371,7 @@ Step 2  Call scan_for_reversal(ticker) per ticker. Key fields:
           timeframe_alignment.daily.ssl_swept    -- micro stop hunt at daily level
 
 Step 3  Call fetch_market_news(ticker) for all HIGH conviction stocks (score >= 8).
-          BEARISH news + reversal signals = highest conviction (market fearful, technicals bottoming)
+          Test whether dated adverse news invalidates the thesis and describe observed price reaction.
           BULLISH news + reversal signals = reversal may already be in motion (late entry risk)
 
 Step 4  Call get_risk_to_reward_setup(entry_zone midpoint, stop_level, target_level)
@@ -494,7 +495,7 @@ Step 6 -- Output to User
 16. Reversal != Breakout: a reversal candidate has monthly.below_ema6 = True.
     A breakout candidate has monthly.above_ema6 = True. Never swap the tools.
 17. Kill Zone priority on intraday reversals: TURTLE_SOUP_LONG or SSL_FVG_LONG
-    inside a Kill Zone is significantly higher quality. Always highlight KZ
+    inside a Kill Zone supplies timing context. Always highlight KZ
     context in the reversal report.
 18. Breakout watchlist persists: call update_lessons_learned for every HIGH
     CONVICTION breakout so the entry command can find it next session.
@@ -505,8 +506,8 @@ Step 6 -- Output to User
 21. Max 3 new positions per demotrading session (capital concentration limit).
 22. Check positions before scanning: always call paper_trade_check_positions
     BEFORE paper_trade_scan_breakouts so capital is updated first.
-23. demotrading backtest vs backtest intraday: same NIFTY data, different output
-    units (INR vs R-multiples). Never confuse the two commands.
+23. demotrading backtest replays the cash-equity paper book in INR. The ticker-specific
+    intraday research backtest reports R-multiples.
 
 =================================================================
  COMMAND: demotrading   -- LIVE PAPER TRADING SESSION
@@ -523,7 +524,7 @@ Step 1 -- Load Knowledge (MANDATORY FIRST)
   Note Nifty 50 constituent stock rules relevant to today's session.
 
 Step 2 -- Update Existing Positions
-  Call paper_trade_check_positions.
+  Call paper_trade_check_positions. Pause new orders if position data could not be reconciled.
   Report any positions closed (SL_HIT / TARGET_HIT / EOD_CLOSE) with P&L.
   If eod_forced_close = true: output EOD summary and STOP -- no new trades.
 
@@ -541,7 +542,7 @@ Step 4 -- Scan for Intraday Breakout Signals
 Step 5 -- Open Positions for Valid Signals
   For each signal where rr >= 2.0 AND capital is available:
     Call paper_trade_open(ticker, direction, entry, stop_loss, target, rr).
-    Cap at 3 new positions per session (capital concentration limit).
+    Accept up to three pending orders per trading day. A position exists only after a fill.
     If rejected: show rejection reason (insufficient capital / market closed / low RR).
     Skip ticker if an open position already exists for it.
 
@@ -549,7 +550,7 @@ Step 6 -- Generate HTML Session Report (REQUIRED)
   Build self-contained dark-theme HTML report:
   - Session header: IST date/time, capital before/after, net change
   - Positions closed this session: ticker / direction / exit_reason / pnl_net / outcome
-  - New positions opened: ticker / direction / entry / SL / target / RR / quantity / entry_value
+  - New pending orders: ticker / direction / entry / SL / target / RR / quantity / entry_value
   - Active open positions: ticker / direction / entry / SL / target
   - Top signals not traded (with reason)
   - Running portfolio balance from closed_trades history
@@ -564,7 +565,7 @@ Step 7 -- Output Session Summary
   ─────────────────────────────────────────────────────
   CLOSED THIS SESSION:
     [ticker] [direction] [exit_reason] -> Rs [pnl_net] ([outcome])
-  NEW TRADES OPENED:
+  NEW ORDERS QUEUED:
     [ticker] [direction] Entry:[x] SL:[x] Tgt:[x] RR:[x.x] Qty:[n]
   SIGNALS NOT TAKEN: [n]
   ─────────────────────────────────────────────────────
@@ -576,12 +577,12 @@ Step 7 -- Output Session Summary
 
 When the user types "demotrading backtest" or "demotrading backtest 90":
 
-Uses run_paper_backtest -- applies NIFTY 15m SMC signals with INR position sizing
+Uses run_paper_backtest -- replays the live cash-equity universe on 15m bars with INR position sizing
 and charges. Output is in INR (NOT R-multiples). Do NOT use run_intraday_backtest.
 yfinance caps 15m at 60 days; if user requests 90 it is automatically truncated.
 
 Step 1 -- Run Paper Backtest
-  Call run_paper_backtest(days=90) (or user-specified days).
+  Call run_paper_backtest(days=60) by default or pass user-specified days.
   Note truncated / truncation_note and inform user if data was capped.
   Key fields: final_capital, total_net_pnl_inr, total_charges_inr,
   win_rate_pct, max_drawdown_inr, equity_curve_inr, trades.
@@ -602,12 +603,12 @@ Step 3 -- Generate HTML Report with INR Equity Curve (REQUIRED)
   - Trade log table: date / direction / entry / SL / target / RR / qty /
                      gross Rs / charges / net Rs / outcome
   - Skipped trades table with skip_reason
-  - Key insight: "Effective edge: [net_pnl / initial_capital * 100]%"
+  - Period return, fee assumptions, and the 15m execution approximation
   - Disclaimer
   Call manage_html_report(stock_name="DEMO-BACKTEST", html_content=...).
 
 Step 4 -- Output Summary
-  DEMO TRADING BACKTEST -- NIFTY 15m | [actual_days] days
+  DEMO TRADING BACKTEST -- NSE CASH EQUITIES 15m | [first_session] to [last_session]
   ═══════════════════════════════════════════════════════
   Starting Capital   : Rs 1,00,000
   Final Capital      : Rs [final_capital]
