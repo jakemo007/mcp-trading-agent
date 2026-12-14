@@ -1,5 +1,5 @@
 {
-  "capital": 47171.16,
+  "capital": 46952.66,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 57.0
+      "unrealised_pnl": 256.5
     },
     {
       "id": "d88c404c",
@@ -25,7 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 360.81
+      "unrealised_pnl": 471.96
     },
     {
       "id": "e358b2f9",
@@ -38,19 +38,19 @@
       "rr": 2.7,
       "status": "OPEN",
       "opened_at": "2026-12-09T17:27:04.432777",
-      "unrealised_pnl": 85.6
+      "unrealised_pnl": -105.93
     },
     {
-      "id": "399b2aae",
+      "id": "eca9f35d",
       "ticker": "TATASTEEL.NS",
       "entry": 163.34,
-      "stop_loss": 161.04,
-      "target": 188.42999267578125,
+      "stop_loss": 161.11,
+      "target": 187.0399932861328,
       "qty": 95,
       "capital_used": 15517.3,
-      "rr": 10.91,
+      "rr": 10.63,
       "status": "OPEN",
-      "opened_at": "2026-12-11T20:14:40.096426",
+      "opened_at": "2026-12-14T20:07:45.936505",
       "unrealised_pnl": 0.0
     }
   ],
@@ -904,6 +904,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -268.8,
       "closed_at": "2026-12-11T20:14:39.825163"
+    },
+    {
+      "id": "399b2aae",
+      "ticker": "TATASTEEL.NS",
+      "entry": 163.34,
+      "stop_loss": 161.04,
+      "target": 188.42999267578125,
+      "qty": 95,
+      "capital_used": 15517.3,
+      "rr": 10.91,
+      "status": "CLOSED",
+      "opened_at": "2026-12-11T20:14:40.096426",
+      "unrealised_pnl": 0.0,
+      "exit_price": 161.04,
+      "exit_reason": "SL_HIT",
+      "pnl": -218.5,
+      "closed_at": "2026-12-14T20:07:45.592154"
     }
   ]
 }
