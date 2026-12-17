@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 271.5
+      "unrealised_pnl": 165.0
     },
     {
       "id": "d88c404c",
@@ -25,7 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 232.56
+      "unrealised_pnl": 440.61
     },
     {
       "id": "592fb0f4",
@@ -38,7 +38,7 @@
       "rr": 4.26,
       "status": "OPEN",
       "opened_at": "2026-12-16T14:57:16.070522",
-      "unrealised_pnl": 0.0
+      "unrealised_pnl": 511.35
     },
     {
       "id": "49820b4c",
@@ -51,7 +51,7 @@
       "rr": 2.38,
       "status": "OPEN",
       "opened_at": "2026-12-16T14:57:19.100765",
-      "unrealised_pnl": 0.0
+      "unrealised_pnl": -206.5
     }
   ],
   "closed_trades": [
