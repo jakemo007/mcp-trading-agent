@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 435.0
+      "unrealised_pnl": 435.75
     },
     {
       "id": "d88c404c",
@@ -51,7 +51,7 @@
       "rr": 2.5,
       "status": "OPEN",
       "opened_at": "2026-12-18T10:07:42.451546",
-      "unrealised_pnl": 0.0
+      "unrealised_pnl": -54.88
     }
   ],
   "closed_trades": [
