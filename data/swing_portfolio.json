@@ -1,5 +1,5 @@
 {
-  "capital": 43568.82,
+  "capital": 43307.43,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 435.75
+      "unrealised_pnl": 233.25
     },
     {
       "id": "d88c404c",
@@ -25,7 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 434.91
+      "unrealised_pnl": 414.96
     },
     {
       "id": "592fb0f4",
@@ -38,20 +38,20 @@
       "rr": 4.26,
       "status": "OPEN",
       "opened_at": "2026-12-16T14:57:16.070522",
-      "unrealised_pnl": 774.9
+      "unrealised_pnl": 700.35
     },
     {
-      "id": "f1e8bb55",
-      "ticker": "IOC.NS",
-      "entry": 146.44,
-      "stop_loss": 144.28,
-      "target": 151.83999633789062,
-      "qty": 98,
-      "capital_used": 14351.12,
-      "rr": 2.5,
+      "id": "1f055d33",
+      "ticker": "BANKBARODA.NS",
+      "entry": 282.35,
+      "stop_loss": 273.41,
+      "target": 303.1000061035156,
+      "qty": 51,
+      "capital_used": 14399.85,
+      "rr": 2.32,
       "status": "OPEN",
-      "opened_at": "2026-12-18T10:07:42.451546",
-      "unrealised_pnl": -54.88
+      "opened_at": "2026-12-21T11:17:15.713479",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
@@ -989,6 +989,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -243.5,
       "closed_at": "2026-12-18T10:07:41.263858"
+    },
+    {
+      "id": "f1e8bb55",
+      "ticker": "IOC.NS",
+      "entry": 146.44,
+      "stop_loss": 144.28,
+      "target": 151.83999633789062,
+      "qty": 98,
+      "capital_used": 14351.12,
+      "rr": 2.5,
+      "status": "CLOSED",
+      "opened_at": "2026-12-18T10:07:42.451546",
+      "unrealised_pnl": -54.88,
+      "exit_price": 144.27,
+      "exit_reason": "SL_HIT",
+      "pnl": -212.66,
+      "closed_at": "2026-12-21T11:17:11.821525"
     }
   ]
 }
