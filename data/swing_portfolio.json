@@ -1,5 +1,5 @@
 {
-  "capital": 43307.43,
+  "capital": 46676.06,
   "open_positions": [
     {
       "id": "6d7dc2bb",
@@ -12,7 +12,7 @@
       "rr": 3.19,
       "status": "OPEN",
       "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": 129.0
+      "unrealised_pnl": 188.25
     },
     {
       "id": "d88c404c",
@@ -25,20 +25,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 443.46
-    },
-    {
-      "id": "592fb0f4",
-      "ticker": "TECHM.NS",
-      "entry": 915.65,
-      "stop_loss": 900.8,
-      "target": 978.9000244140625,
-      "qty": 21,
-      "capital_used": 19228.65,
-      "rr": 4.26,
-      "status": "OPEN",
-      "opened_at": "2026-12-16T14:57:16.070522",
-      "unrealised_pnl": 110.25
+      "unrealised_pnl": 403.56
     },
     {
       "id": "1f055d33",
@@ -51,7 +38,20 @@
       "rr": 2.32,
       "status": "OPEN",
       "opened_at": "2026-12-21T11:17:15.713479",
-      "unrealised_pnl": 502.35
+      "unrealised_pnl": 522.75
+    },
+    {
+      "id": "db548bc8",
+      "ticker": "IOC.NS",
+      "entry": 145.31,
+      "stop_loss": 143.78,
+      "target": 149.6999969482422,
+      "qty": 107,
+      "capital_used": 15548.17,
+      "rr": 2.87,
+      "status": "OPEN",
+      "opened_at": "2026-12-24T11:00:33.560822",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
@@ -1006,6 +1006,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -212.66,
       "closed_at": "2026-12-21T11:17:11.821525"
+    },
+    {
+      "id": "592fb0f4",
+      "ticker": "TECHM.NS",
+      "entry": 915.65,
+      "stop_loss": 900.8,
+      "target": 978.9000244140625,
+      "qty": 21,
+      "capital_used": 19228.65,
+      "rr": 4.26,
+      "status": "CLOSED",
+      "opened_at": "2026-12-16T14:57:16.070522",
+      "unrealised_pnl": 110.25,
+      "exit_price": 900.8,
+      "exit_reason": "SL_HIT",
+      "pnl": -311.85,
+      "closed_at": "2026-12-24T11:00:32.493395"
     }
   ]
 }
