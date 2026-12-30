@@ -1,19 +1,6 @@
 {
-  "capital": 46676.06,
+  "capital": 59977.91,
   "open_positions": [
-    {
-      "id": "6d7dc2bb",
-      "ticker": "HINDALCO.NS",
-      "entry": 906.9,
-      "stop_loss": 886.79,
-      "target": 971.0,
-      "qty": 15,
-      "capital_used": 13603.5,
-      "rr": 3.19,
-      "status": "OPEN",
-      "opened_at": "2026-11-27T13:14:55.498894",
-      "unrealised_pnl": -50.25
-    },
     {
       "id": "d88c404c",
       "ticker": "POWERGRID.NS",
@@ -25,7 +12,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 397.86
+      "unrealised_pnl": 395.01
     },
     {
       "id": "1f055d33",
@@ -38,7 +25,7 @@
       "rr": 2.32,
       "status": "OPEN",
       "opened_at": "2026-12-21T11:17:15.713479",
-      "unrealised_pnl": 364.65
+      "unrealised_pnl": 323.85
     },
     {
       "id": "db548bc8",
@@ -51,7 +38,7 @@
       "rr": 2.87,
       "status": "OPEN",
       "opened_at": "2026-12-24T11:00:33.560822",
-      "unrealised_pnl": 173.34
+      "unrealised_pnl": 62.06
     }
   ],
   "closed_trades": [
@@ -1023,6 +1010,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -311.85,
       "closed_at": "2026-12-24T11:00:32.493395"
+    },
+    {
+      "id": "6d7dc2bb",
+      "ticker": "HINDALCO.NS",
+      "entry": 906.9,
+      "stop_loss": 886.79,
+      "target": 971.0,
+      "qty": 15,
+      "capital_used": 13603.5,
+      "rr": 3.19,
+      "status": "CLOSED",
+      "opened_at": "2026-11-27T13:14:55.498894",
+      "unrealised_pnl": -50.25,
+      "exit_price": 886.79,
+      "exit_reason": "SL_HIT",
+      "pnl": -301.65,
+      "closed_at": "2026-12-30T11:23:13.056121"
     }
   ]
 }
