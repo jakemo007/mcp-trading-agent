@@ -1,5 +1,5 @@
 {
-  "capital": 59977.91,
+  "capital": 42599.09,
   "open_positions": [
     {
       "id": "d88c404c",
@@ -12,7 +12,7 @@
       "rr": 5.22,
       "status": "OPEN",
       "opened_at": "2026-12-03T03:15:09.507824",
-      "unrealised_pnl": 677.16
+      "unrealised_pnl": 734.16
     },
     {
       "id": "1f055d33",
@@ -25,20 +25,33 @@
       "rr": 2.32,
       "status": "OPEN",
       "opened_at": "2026-12-21T11:17:15.713479",
-      "unrealised_pnl": 364.65
+      "unrealised_pnl": 316.2
     },
     {
-      "id": "db548bc8",
+      "id": "72f86a36",
       "ticker": "IOC.NS",
-      "entry": 145.31,
-      "stop_loss": 143.78,
-      "target": 149.6999969482422,
-      "qty": 107,
-      "capital_used": 15548.17,
-      "rr": 2.87,
+      "entry": 142.34,
+      "stop_loss": 140.82,
+      "target": 147.3000030517578,
+      "qty": 132,
+      "capital_used": 18788.88,
+      "rr": 3.26,
       "status": "OPEN",
-      "opened_at": "2026-12-24T11:00:33.560822",
-      "unrealised_pnl": 141.24
+      "opened_at": "2027-01-01T11:56:02.618634",
+      "unrealised_pnl": 0.0
+    },
+    {
+      "id": "92460001",
+      "ticker": "TATAPOWER.NS",
+      "entry": 317.6,
+      "stop_loss": 314.14,
+      "target": 330.79998779296875,
+      "qty": 44,
+      "capital_used": 13974.4,
+      "rr": 3.82,
+      "status": "OPEN",
+      "opened_at": "2027-01-01T11:56:03.625243",
+      "unrealised_pnl": 0.0
     }
   ],
   "closed_trades": [
@@ -1027,6 +1040,23 @@
       "exit_reason": "SL_HIT",
       "pnl": -301.65,
       "closed_at": "2026-12-30T11:23:13.056121"
+    },
+    {
+      "id": "db548bc8",
+      "ticker": "IOC.NS",
+      "entry": 145.31,
+      "stop_loss": 143.78,
+      "target": 149.6999969482422,
+      "qty": 107,
+      "capital_used": 15548.17,
+      "rr": 2.87,
+      "status": "CLOSED",
+      "opened_at": "2026-12-24T11:00:33.560822",
+      "unrealised_pnl": 141.24,
+      "exit_price": 143.78,
+      "exit_reason": "SL_HIT",
+      "pnl": -163.71,
+      "closed_at": "2027-01-01T11:56:00.182083"
     }
   ]
 }
